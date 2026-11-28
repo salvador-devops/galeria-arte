@@ -35,6 +35,39 @@ body {
   font-family: var(--serif);
   font-size: 17px;
   -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  overscroll-behavior: none;
+  -webkit-text-size-adjust: 100%;
+}
+
+/* en celular: sin zoom por doble toque, sin menú al mantener presionado */
+.cruceta,
+.accion,
+#juego canvas {
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+#juego canvas {
+  touch-action: none;
+}
+
+.error-juego {
+  position: fixed;
+  left: 12px;
+  right: 12px;
+  bottom: 12px;
+  z-index: 99;
+  padding: 0.8rem 1rem;
+  background: #2a0f18;
+  color: #f6f0e4;
+  border: 1px solid #c9a45a;
+  font-family: ui-monospace, monospace;
+  font-size: 12px;
+  white-space: pre-wrap;
+  max-height: 40vh;
+  overflow: auto;
 }
 
 #juego,

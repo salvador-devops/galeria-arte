@@ -24,13 +24,19 @@ export function crearControlesTactiles(raiz: HTMLElement): void {
     };
     b.addEventListener('pointerdown', (e) => {
       e.preventDefault();
-      b.setPointerCapture(e.pointerId);
+      try {
+        b.setPointerCapture(e.pointerId);
+      } catch {
+        /* algunos navegadores no lo permiten; no pasa nada */
+      }
       presionadas.add(dir);
       enviar();
     });
     b.addEventListener('pointerup', soltar);
     b.addEventListener('pointercancel', soltar);
     b.addEventListener('lostpointercapture', soltar);
+    b.addEventListener('pointerleave', soltar);
+    b.addEventListener('contextmenu', (e) => e.preventDefault());
     return b;
   };
 

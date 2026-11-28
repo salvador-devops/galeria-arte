@@ -19,4 +19,7 @@ export function h<K extends keyof HTMLElementTagNameMap>(
   return el;
 }
 
-export const esTactil = (): boolean => window.matchMedia('(pointer: coarse)').matches;
+export const esTactil = (): boolean =>
+  window.matchMedia('(pointer: coarse)').matches ||
+  window.matchMedia('(any-pointer: coarse)').matches ||
+  (navigator.maxTouchPoints ?? 0) > 0;

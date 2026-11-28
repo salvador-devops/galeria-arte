@@ -13,6 +13,19 @@ import { crearPortada } from './ui/portada';
 import { crearControlesTactiles } from './ui/tactil';
 import { Visor } from './ui/visor';
 
+/** Si algo falla en un celular, lo mostramos en pantalla para poder mandar captura. */
+function mostrarError(msg: string): void {
+  let caja = document.querySelector<HTMLElement>('.error-juego');
+  if (!caja) {
+    caja = document.createElement('div');
+    caja.className = 'error-juego';
+    document.body.append(caja);
+  }
+  caja.textContent = `Algo falló (manda captura de esto):\n${msg}\n${navigator.userAgent}`;
+}
+window.addEventListener('error', (e) => mostrarError(`${e.message} @ ${e.filename}:${e.lineno}`));
+window.addEventListener('unhandledrejection', (e) => mostrarError(String(e.reason?.stack ?? e.reason)));
+
 async function iniciar(): Promise<void> {
   document.title = `${MUSEO.titulo} · Galerie de ${MUSEO.firma}`;
   const store = new StoreLocal();
@@ -35,6 +48,7 @@ async function iniciar(): Promise<void> {
     banner: false,
   });
   juego.scene.add('museo', MuseoScene, true, { cuadros });
+  (window as unknown as { __juego: Phaser.Game }).__juego = juego;
 }
 
 iniciar();

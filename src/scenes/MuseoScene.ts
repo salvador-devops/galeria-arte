@@ -67,6 +67,9 @@ export class MuseoScene extends Phaser.Scene {
   private cercano: Cercano = null;
   private salaActual = '';
   private vectorTactil = { x: 0, y: 0 };
+  /** Tocar/clic en el piso: camina hacia ese punto. */
+  private destino: { x: number; y: number } | null = null;
+  private atorada = 0;
   private pedestal = { x: 0, y: 0 };
   private limpiar: Array<() => void> = [];
 
@@ -127,6 +130,12 @@ export class MuseoScene extends Phaser.Scene {
     kb.on('keydown', (ev: KeyboardEvent) => {
       if (ev.repeat) return;
       if (ev.code === 'KeyE' || ev.code === 'Space' || ev.code === 'Enter' || ev.code === 'NumpadEnter') this.interactuar();
+    });
+
+    this.input.on('pointerdown', (p: Phaser.Input.Pointer) => {
+      if (this.pausada) return;
+      this.destino = { x: p.worldX, y: p.worldY + 4 };
+      this.atorada = 0;
     });
 
     this.limpiar.push(
@@ -371,6 +380,7 @@ export class MuseoScene extends Phaser.Scene {
     this.pausada = p;
     const kb = this.input.keyboard!;
     if (p) {
+      this.destino = null;
       this.jugadora?.setVelocity(0, 0);
       kb.disableGlobalCapture();
     } else {
@@ -431,6 +441,23 @@ export class MuseoScene extends Phaser.Scene {
       if (vx === 0 && vy === 0) {
         vx = this.vectorTactil.x;
         vy = this.vectorTactil.y;
+      }
+      if (vx !== 0 || vy !== 0) {
+        this.destino = null;
+      } else if (this.destino) {
+        const dx = this.destino.x - this.jugadora.x;
+        const dy = this.destino.y - this.jugadora.y;
+        if (Math.hypot(dx, dy) < 3) {
+          this.destino = null;
+        } else {
+          vx = dx;
+          vy = dy;
+          // si choca con algo y no avanza, se detiene
+          const b = this.jugadora.body;
+          if (Math.abs(b.deltaX()) + Math.abs(b.deltaY()) < 0.2) this.atorada++;
+          else this.atorada = 0;
+          if (this.atorada > 12) this.destino = null;
+        }
       }
     }
 
