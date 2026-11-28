@@ -9,7 +9,10 @@ export const MUSEO = {
    * Nombre de la artista tal como aparecerá en las fichas y en la placa.
    * Déjalo vacío ('') y simplemente no se muestra.
    */
-  artista: '',
+  artista: 'Gaby',
+
+  /** Nombre completo (aparece en la placa "Acerca de la artista", debajo de "Gaby"). */
+  nombreCompleto: 'Gabriela del Carmen Seañez Fernández',
 
   /** Título grande de la portada. */
   titulo: 'Recuerdos del Alma',
@@ -26,7 +29,7 @@ export const MUSEO = {
   ],
 
   /** Dedicatoria opcional (aparece en la placa, en cursiva). Déjala vacía ('') si no la quieres. */
-  dedicatoria: 'Hecho con mucho cariño, para que tu arte siempre tenga un lugar donde vivir.',
+  dedicatoria: 'Gaby: hecho con mucho cariño, para que tu arte siempre tenga un lugar donde vivir.',
 } as const;
 
 /**

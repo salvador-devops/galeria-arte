@@ -146,6 +146,7 @@ export class Visor {
       { class: 'placa panel' },
       h('p', { class: 'ficha__sala' }, 'Acerca de la artista'),
       h('h2', { class: 'placa__nombre' }, MUSEO.artista || 'La artista'),
+      MUSEO.nombreCompleto ? h('p', { class: 'placa__completo' }, MUSEO.nombreCompleto) : null,
       ...MUSEO.biografia.map((p) => h('p', { class: 'placa__texto' }, p)),
       MUSEO.dedicatoria ? h('p', { class: 'placa__dedicatoria' }, MUSEO.dedicatoria) : null,
       h(
