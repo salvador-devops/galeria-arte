@@ -14,6 +14,9 @@ export const MUSEO = {
   /** Nombre completo (aparece en la placa "Acerca de la artista", debajo de "Gaby"). */
   nombreCompleto: 'Gabriela del Carmen Seañez Fernández',
 
+  /** Firma corta (portada y vista previa). */
+  firma: 'Gaby Seañez',
+
   /** Título grande de la portada. */
   titulo: 'Recuerdos del Alma',
 

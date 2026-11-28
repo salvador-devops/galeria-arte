@@ -3,7 +3,7 @@ type Eventos = {
   'cuadro:abrir': string; // id del cuadro
   'artista:abrir': void;
   'cercania': { tipo: 'cuadro' | 'artista'; id?: string; titulo: string } | null;
-  'sala': string;
+  'sala': { nombre: string; sub: string };
   'pausa': boolean;
   'accion': void; // botón de acción táctil
   'mover': { x: number; y: number }; // D-pad táctil

@@ -1,7 +1,7 @@
-import '@fontsource/pixelify-sans/latin-400.css';
-import '@fontsource/pixelify-sans/latin-700.css';
-import '@fontsource/lora/latin-400.css';
-import '@fontsource/lora/latin-400-italic.css';
+import '@fontsource/cormorant-garamond/latin-500.css';
+import '@fontsource/cormorant-garamond/latin-500-italic.css';
+import '@fontsource/cormorant-garamond/latin-600.css';
+import '@fontsource/cormorant-garamond/latin-400-italic.css';
 import './style.css';
 
 import Phaser from 'phaser';
@@ -14,7 +14,7 @@ import { crearControlesTactiles } from './ui/tactil';
 import { Visor } from './ui/visor';
 
 async function iniciar(): Promise<void> {
-  document.title = MUSEO.titulo;
+  document.title = `${MUSEO.titulo} · Galerie de ${MUSEO.firma}`;
   const store = new StoreLocal();
   const cuadros = await store.cargarCuadros();
 
@@ -27,7 +27,7 @@ async function iniciar(): Promise<void> {
   const juego = new Phaser.Game({
     type: Phaser.AUTO,
     parent: 'juego',
-    backgroundColor: '#1b1424',
+    backgroundColor: '#0b0e1a',
     pixelArt: true,
     roundPixels: true,
     scale: { mode: Phaser.Scale.RESIZE, width: window.innerWidth, height: window.innerHeight },

@@ -1,5 +1,5 @@
 import { MUSEO } from '../config/museo';
-import { MUROS } from '../data/mapa';
+import { MUROS, SALAS } from '../data/mapa';
 import type { Cuadro } from '../data/tipos';
 import { bus } from './bus';
 import { h } from './dom';
@@ -59,7 +59,7 @@ export class Visor {
     this.abiertoEn = performance.now();
     this.caja.className = `visor__caja visor__caja--${modo}`;
     this.caja.replaceChildren(
-      h('button', { class: 'visor__cerrar', type: 'button', 'aria-label': 'Cerrar', onclick: () => this.cerrar() }, '✕'),
+      h('button', { class: 'visor__cerrar', type: 'button', 'aria-label': 'Cerrar', onclick: () => this.cerrar() }, '×'),
       contenido,
     );
     this.capa.hidden = false;
@@ -117,22 +117,22 @@ export class Visor {
 
     const ficha = h(
       'aside',
-      { class: 'ficha panel' },
-      h('p', { class: 'ficha__sala' }, salaDe(c)),
+      { class: 'ficha cedula' },
+      h('p', { class: 'ficha__sala rotulo' }, salaDe(c)),
       h('h2', { class: 'ficha__titulo' }, c.titulo),
       MUSEO.artista ? h('p', { class: 'ficha__autora' }, MUSEO.artista) : null,
       h(
         'dl',
         { class: 'ficha__datos' },
-        ...datos.filter(([, v]) => v).flatMap(([k, v]) => [h('dt', {}, k), h('dd', {}, v!)]),
+        ...datos.filter(([, v]) => v).flatMap(([k, v]) => [h('dt', { class: 'rotulo' }, k), h('dd', {}, v!)]),
       ),
       c.descripcion ? h('p', { class: 'ficha__desc' }, c.descripcion) : null,
       h(
         'nav',
         { class: 'ficha__nav' },
-        h('button', { class: 'boton boton--chico', type: 'button', onclick: () => this.mover(-1) }, '◂ Anterior'),
+        h('button', { class: 'boton boton--claro', type: 'button', onclick: () => this.mover(-1) }, '‹ Anterior'),
         h('span', { class: 'ficha__cuenta' }, `${this.indice + 1} / ${this.cuadros.length}`),
-        h('button', { class: 'boton boton--chico', type: 'button', onclick: () => this.mover(1) }, 'Siguiente ▸'),
+        h('button', { class: 'boton boton--claro', type: 'button', onclick: () => this.mover(1) }, 'Siguiente ›'),
       ),
     );
 
@@ -143,8 +143,8 @@ export class Visor {
   abrirArtista(): void {
     const contenido = h(
       'div',
-      { class: 'placa panel' },
-      h('p', { class: 'ficha__sala' }, 'Acerca de la artista'),
+      { class: 'placa cedula' },
+      h('p', { class: 'ficha__sala rotulo' }, 'Acerca de la artista'),
       h('h2', { class: 'placa__nombre' }, MUSEO.artista || 'La artista'),
       MUSEO.nombreCompleto ? h('p', { class: 'placa__completo' }, MUSEO.nombreCompleto) : null,
       ...MUSEO.biografia.map((p) => h('p', { class: 'placa__texto' }, p)),
@@ -154,7 +154,7 @@ export class Visor {
         { class: 'placa__acciones' },
         h(
           'button',
-          { class: 'boton', type: 'button', onclick: () => this.abrirCatalogo() },
+          { class: 'boton boton--claro', type: 'button', onclick: () => this.abrirCatalogo() },
           `Ver las ${this.cuadros.length} obras`,
         ),
       ),
@@ -167,11 +167,13 @@ export class Visor {
     const salas = [...new Set(this.cuadros.map(salaDe))];
     const contenido = h(
       'div',
-      { class: 'catalogo panel' },
-      h('p', { class: 'ficha__sala' }, 'Catálogo'),
-      h('h2', { class: 'ficha__titulo' }, 'Todas las obras'),
+      { class: 'catalogo cedula' },
+      h('p', { class: 'ficha__sala rotulo' }, 'Catálogo'),
+      h('h2', { class: 'ficha__titulo' }, 'Toutes les œuvres'),
+      h('p', { class: 'ficha__autora' }, `Todas las obras de ${MUSEO.artista || 'la artista'}`),
       ...salas.flatMap((sala) => [
         h('h3', { class: 'catalogo__sala' }, sala),
+        h('p', { class: 'catalogo__sub rotulo' }, SALAS.find((x) => x.nombre === sala)?.sub ?? ''),
         h(
           'ul',
           { class: 'catalogo__grid' },

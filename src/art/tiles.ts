@@ -7,9 +7,9 @@ export const T = 16;
 export const TILE = {
   VACIO: 0,
   MURO_TOPE: 1,
-  MURO_ALTO: 2, // franja superior del muro (moldura)
+  MURO_ALTO: 2, // franja superior del muro (cornisa dorada)
   MURO_MEDIO: 3,
-  MURO_BAJO: 4, // lambrín de madera
+  MURO_BAJO: 4, // lambrín de nogal con filete dorado
   PISO_A: 5,
   PISO_B: 6,
   PUERTA_IZQ: 7,
@@ -21,30 +21,28 @@ export const TILE = {
 
 export const TOTAL_TILES = TILE.ALFOMBRA + 16;
 
-const C = {
-  vacio: '#1b1424',
-  topeOscuro: '#2f2130',
-  tope: '#4a3446',
-  topeLuz: '#6b4d63',
-  pared: '#efe2cc',
-  paredSombra: '#e3d2b8',
-  paredDibujo: '#e6d6bd',
-  moldura: '#c9a978',
-  molduraLuz: '#e6cc9c',
-  molduraSombra: '#9c7c52',
-  madera: '#8a5a3b',
-  maderaLuz: '#a8714b',
-  maderaSombra: '#6b432b',
-  piso1: '#c99463',
-  piso2: '#c28c5b',
-  piso3: '#cd9a69',
-  pisoLinea: '#a97750',
-  pisoVeta: '#bb8554',
-  pisoLuz: '#d9a876',
-  alfombra: '#8e2f45',
-  alfombraLuz: '#a23a52',
-  alfombraBorde: '#d4a24c',
-  alfombraBordeOsc: '#a97b30',
+/** Paleta "Nuit à Paris": azul medianoche, oro, nogal y terciopelo. */
+export const C = {
+  vacio: '#0b0e1a',
+  topeOscuro: '#0e1222',
+  tope: '#171d33',
+  topeLuz: '#263052',
+  pared: '#1f2846',
+  paredSombra: '#19203a',
+  paredDibujo: '#29345c',
+  oro: '#c9a45a',
+  oroLuz: '#ecd28f',
+  oroSombra: '#7d6330',
+  nogal: '#4a2e20',
+  nogalLuz: '#5f3c2a',
+  nogalSombra: '#33201a',
+  piso: ['#6f4429', '#7b4c2f', '#664026'],
+  pisoLinea: '#4a2c1a',
+  pisoLuz: '#946043',
+  alfombra: '#5e1a2c',
+  alfombraLuz: '#6e2236',
+  alfombraBorde: '#c9a45a',
+  alfombraBordeOsc: '#7d6330',
 };
 
 function dibujarTile(ctx: CanvasRenderingContext2D, i: number, ox: number): void {
@@ -60,54 +58,63 @@ function dibujarTile(ctx: CanvasRenderingContext2D, i: number, ox: number): void
       p(0, 0, T, T, C.tope);
       p(0, 0, T, 1, C.topeLuz);
       p(0, T - 1, T, 1, C.topeOscuro);
-      for (let k = 0; k < 6; k++) p(Math.floor(r() * 15), 2 + Math.floor(r() * 12), 1, 1, C.topeOscuro);
+      for (let k = 0; k < 4; k++) p(Math.floor(r() * 15), 2 + Math.floor(r() * 12), 1, 1, C.topeOscuro);
       break;
 
     case TILE.MURO_ALTO:
-    case TILE.MURO_MEDIO:
+    case TILE.MURO_MEDIO: {
       p(0, 0, T, T, C.pared);
-      // papel tapiz: rombitos discretos
-      for (let y = 2; y < T; y += 8) {
-        for (let x = (y / 8) % 2 === 0 ? 3 : 11; x < T; x += 16) {
-          p(x, y, 1, 1, C.paredDibujo);
-          p(x - 1, y + 1, 3, 1, C.paredDibujo);
-          p(x, y + 2, 1, 1, C.paredDibujo);
-        }
+      // papel tapiz con flor de lis discreta
+      for (let y = 3; y < T; y += 8) {
+        const x = (y / 8) % 2 < 1 ? 4 : 12;
+        p(x, y, 1, 3, C.paredDibujo);
+        p(x - 1, y + 1, 3, 1, C.paredDibujo);
+        p(x - 2, y, 1, 1, C.paredDibujo);
+        p(x + 2, y, 1, 1, C.paredDibujo);
       }
       if (i === TILE.MURO_ALTO) {
-        p(0, 0, T, 4, C.moldura);
-        p(0, 0, T, 1, C.molduraLuz);
-        p(0, 3, T, 1, C.molduraSombra);
-        p(0, 4, T, 1, C.paredSombra);
+        // cornisa dorada
+        p(0, 0, T, 5, C.oroSombra);
+        p(0, 0, T, 1, C.oroLuz);
+        p(0, 1, T, 2, C.oro);
+        for (let x = 1; x < T; x += 4) p(x, 3, 2, 1, C.oro);
+        p(0, 5, T, 1, C.paredSombra);
       }
       break;
+    }
 
     case TILE.MURO_BAJO:
       p(0, 0, T, T, C.pared);
-      p(0, 4, T, 12, C.madera);
-      p(0, 4, T, 1, C.molduraLuz);
-      p(0, 5, T, 1, C.moldura);
-      p(2, 8, 12, 6, C.maderaSombra);
-      p(3, 9, 10, 4, C.maderaLuz);
-      p(0, T - 2, T, 2, C.maderaSombra);
+      p(0, 4, T, 12, C.nogal);
+      p(0, 4, T, 1, C.oroLuz);
+      p(0, 5, T, 1, C.oro);
+      p(0, 6, T, 1, C.oroSombra);
+      // paneles con filete dorado
+      p(2, 8, 12, 6, C.nogalSombra);
+      p(3, 9, 10, 4, C.nogalLuz);
+      p(2, 8, 12, 1, C.oroSombra);
+      p(0, T - 1, T, 1, C.nogalSombra);
       break;
 
     case TILE.PISO_A:
     case TILE.PISO_B: {
-      // duela de madera: tablones horizontales largos con vetas suaves
-      const tonos = [C.piso1, C.piso2, C.piso3];
-      const desfase = i === TILE.PISO_A ? 0 : 1;
-      const cortes = i === TILE.PISO_A ? [6, 14, 2, 10] : [11, 3, 13, 7];
-      for (let fila = 0; fila < 4; fila++) {
-        const y = fila * 4;
-        p(0, y, T, 4, tonos[(fila + desfase) % 3]);
-        p(0, y + 3, T, 1, C.pisoLinea);
-        if (fila % 2 === desfase) p(cortes[fila], y, 1, 3, C.pisoLinea);
-        // veta
-        const vx = Math.floor(r() * 12);
-        p(vx, y + 1, 3 + Math.floor(r() * 3), 1, C.pisoVeta);
+      // parquet "point de Hongrie" (chevrón) de nogal
+      const desfase = i === TILE.PISO_A ? 0 : 2;
+      for (let y = 0; y < T; y++) {
+        for (let x = 0; x < T; x++) {
+          const col = Math.floor(x / 8);
+          const xi = x % 8;
+          const off = col % 2 === 0 ? xi : 7 - xi;
+          const v = y + off + desfase;
+          const tabla = Math.floor(v / 5);
+          let color = C.piso[(tabla + col) % 3];
+          if (v % 5 === 4) color = C.pisoLinea;
+          if (xi === 0 && col % 2 === 0) color = C.pisoLinea;
+          ctx.fillStyle = color;
+          ctx.fillRect(ox + x, y, 1, 1);
+        }
       }
-      p(Math.floor(r() * 14), Math.floor(r() * 4) * 4, 2, 1, C.pisoLuz);
+      for (let k = 0; k < 2; k++) p(1 + Math.floor(r() * 14), Math.floor(r() * 16), 1, 1, C.pisoLuz);
       break;
     }
 
@@ -116,45 +123,51 @@ function dibujarTile(ctx: CanvasRenderingContext2D, i: number, ox: number): void
       const izq = i === TILE.PUERTA_IZQ;
       p(0, 0, T, T, C.tope);
       p(0, 0, T, 1, C.topeLuz);
-      p(izq ? 2 : 0, 2, 14, 14, '#5d3a2a');
-      p(izq ? 3 : 1, 3, 12, 6, '#9fd3e0');
-      p(izq ? 4 : 2, 4, 3, 2, '#d8f0f5');
-      p(izq ? 13 : 2, 10, 1, 3, '#e3c06a');
+      p(izq ? 2 : 0, 1, 14, 15, C.oroSombra);
+      p(izq ? 3 : 0, 2, 12, 14, C.oro);
+      p(izq ? 4 : 1, 3, 10, 12, '#22305a');
+      p(izq ? 5 : 2, 4, 3, 4, '#3d5288');
+      p(izq ? 4 : 1, 8, 10, 1, C.oro);
+      p(izq ? 13 : 2, 9, 1, 3, C.oroLuz);
       break;
     }
 
     case TILE.TAPETE_ENTRADA:
-      p(0, 0, T, T, C.piso1);
-      p(0, 0, T, T, '#5a6b52');
-      for (let y = 1; y < T; y += 3) p(0, y, T, 1, '#4b5a44');
+      p(0, 0, T, T, '#2a1b24');
+      p(0, 1, T, 1, C.oroSombra);
+      p(0, T - 2, T, 1, C.oroSombra);
+      for (let x = 2; x < T; x += 4) p(x, 7, 2, 2, '#3a2632');
       break;
 
     default: {
-      // alfombra con bordes según vecinos
+      // alfombra de terciopelo con bordes según vecinos
       const bits = i - TILE.ALFOMBRA;
       const arriba = bits & 1,
         der = bits & 2,
         abajo = bits & 4,
         izq = bits & 8;
       p(0, 0, T, T, C.alfombra);
-      // patrón interior
-      for (let y = 0; y < T; y += 4) for (let x = (y / 4) % 2 ? 2 : 0; x < T; x += 4) p(x, y, 1, 1, C.alfombraLuz);
+      for (let y = 1; y < T; y += 4) for (let x = (y / 4) % 2 < 1 ? 1 : 3; x < T; x += 4) p(x, y, 1, 1, C.alfombraLuz);
       const borde = (x: number, y: number, w: number, h: number) => p(x, y, w, h, C.alfombraBorde);
       if (!arriba) {
-        borde(0, 0, T, 2);
-        p(0, 2, T, 1, C.alfombraBordeOsc);
+        borde(0, 0, T, 1);
+        p(0, 1, T, 1, C.alfombraBordeOsc);
+        borde(0, 3, T, 1);
       }
       if (!abajo) {
-        borde(0, T - 2, T, 2);
-        p(0, T - 3, T, 1, C.alfombraBordeOsc);
+        borde(0, T - 1, T, 1);
+        p(0, T - 2, T, 1, C.alfombraBordeOsc);
+        borde(0, T - 4, T, 1);
       }
       if (!izq) {
-        borde(0, 0, 2, T);
-        p(2, arriba ? 0 : 2, 1, T - (arriba ? 0 : 2) - (abajo ? 0 : 2), C.alfombraBordeOsc);
+        borde(0, 0, 1, T);
+        p(1, 0, 1, T, C.alfombraBordeOsc);
+        p(3, arriba ? 0 : 3, 1, T - (arriba ? 0 : 3) - (abajo ? 0 : 3), C.alfombraBorde);
       }
       if (!der) {
-        borde(T - 2, 0, 2, T);
-        p(T - 3, arriba ? 0 : 2, 1, T - (arriba ? 0 : 2) - (abajo ? 0 : 2), C.alfombraBordeOsc);
+        borde(T - 1, 0, 1, T);
+        p(T - 2, 0, 1, T, C.alfombraBordeOsc);
+        p(T - 4, arriba ? 0 : 3, 1, T - (arriba ? 0 : 3) - (abajo ? 0 : 3), C.alfombraBorde);
       }
       break;
     }

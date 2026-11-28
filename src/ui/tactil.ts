@@ -37,13 +37,13 @@ export function crearControlesTactiles(raiz: HTMLElement): void {
   const cruceta = h(
     'div',
     { class: 'cruceta' },
-    flecha('arr', '▲', 'Arriba'),
-    flecha('izq', '◀', 'Izquierda'),
-    flecha('der', '▶', 'Derecha'),
-    flecha('aba', '▼', 'Abajo'),
+    flecha('arr', '↑', 'Arriba'),
+    flecha('izq', '←', 'Izquierda'),
+    flecha('der', '→', 'Derecha'),
+    flecha('aba', '↓', 'Abajo'),
   );
 
-  const accion = h('button', { class: 'accion', type: 'button', 'aria-label': 'Ver' }, 'A');
+  const accion = h('button', { class: 'accion', type: 'button', 'aria-label': 'Ver' }, 'Ver');
   accion.addEventListener('pointerdown', (e) => {
     e.preventDefault();
     bus.emit('accion');

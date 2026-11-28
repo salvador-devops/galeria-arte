@@ -3,7 +3,7 @@ import { crearDecor } from '../art/decor';
 import { crearTexturaPersonaje, PJ_H, QUIETA } from '../art/personaje';
 import { crearTileset, T, TILE } from '../art/tiles';
 import { colocar, type Colocacion } from '../data/colocacion';
-import { DECOR, INICIO, PLANO, SALAS } from '../data/mapa';
+import { DECOR, INICIO, MUROS, PLANO, SALAS, VENTANAS } from '../data/mapa';
 import type { Cuadro, Marco } from '../data/tipos';
 import { bus } from '../ui/bus';
 
@@ -94,6 +94,7 @@ export class MuseoScene extends Phaser.Scene {
     this.physics.world.setBounds(0, 0, ancho, alto);
 
     this.crearCuadros();
+    this.crearVentanales();
     const obstaculos = this.crearDecoracion();
 
     // --- Ella ---
@@ -108,11 +109,11 @@ export class MuseoScene extends Phaser.Scene {
     this.physics.add.collider(this.jugadora, obstaculos);
 
     this.burbuja = this.add.image(0, 0, 'burbuja').setOrigin(0.5, 1).setVisible(false).setDepth(10000);
-    this.tweens.add({ targets: this.burbuja, scaleY: 0.9, scaleX: 1.08, duration: 380, yoyo: true, repeat: -1, ease: 'Sine.inOut' });
+    this.tweens.add({ targets: this.burbuja, scaleX: 0.55, duration: 520, yoyo: true, repeat: -1, ease: 'Sine.inOut' });
 
     // --- Cámara ---
     const cam = this.cameras.main;
-    cam.setBackgroundColor('#1b1424');
+    cam.setBackgroundColor('#0b0e1a');
     cam.setRoundPixels(true);
     cam.startFollow(this.jugadora, true, 0.12, 0.12, 0, 10);
     this.ajustarCamara();
@@ -210,7 +211,7 @@ export class MuseoScene extends Phaser.Scene {
         .setOrigin(0.5, 0)
         .setDisplaySize(w + 26, h + 18)
         .setBlendMode(Phaser.BlendModes.ADD)
-        .setAlpha(0.55)
+        .setAlpha(0.75)
         .setDepth(1);
 
       const g = this.add.graphics().setDepth(2);
@@ -265,7 +266,7 @@ export class MuseoScene extends Phaser.Scene {
 
       // resalte cuando ella está cerca
       const resalte = this.add.graphics().setDepth(5).setVisible(false);
-      resalte.lineStyle(1, 0xffffff, 1);
+      resalte.lineStyle(1, 0xecd28f, 1);
       if (redondo) resalte.strokeCircle(cx, cy, R + 2.5);
       else resalte.strokeRect(x - 2.5, y - 2.5, w + 5, h + 5);
       this.tweens.add({ targets: resalte, alpha: 0.25, duration: 520, yoyo: true, repeat: -1 });
@@ -277,6 +278,25 @@ export class MuseoScene extends Phaser.Scene {
       });
 
       this.enEscena.push({ cuadro, col, resalte });
+    }
+  }
+
+  // ---------------------------------------------------------------- ventanales
+  private crearVentanales(): void {
+    for (const v of VENTANAS) {
+      const muro = MUROS.find((m) => m.id === v.muro);
+      if (!muro) continue;
+      const cx = (muro.x + v.posicion) * T;
+      const arriba = muro.filaCara * T + 5;
+      const piso = (muro.filaCara + muro.altoCara) * T;
+      this.add.image(cx, arriba, 'ventanal').setOrigin(0.5, 0).setDepth(2);
+      const luna = this.add
+        .image(cx, piso - 1, 'luz-luna')
+        .setOrigin(0.5, 0)
+        .setBlendMode(Phaser.BlendModes.ADD)
+        .setAlpha(0.9)
+        .setDepth(1);
+      this.tweens.add({ targets: luna, alpha: 0.65, duration: 3200, yoyo: true, repeat: -1, ease: 'Sine.inOut' });
     }
   }
 
@@ -298,6 +318,26 @@ export class MuseoScene extends Phaser.Scene {
       } else if (d.tipo === 'banca') {
         this.add.image(bx, base - 1, 'banca').setOrigin(0, 1).setDepth(base);
         choque(bx + 1, base - 10, 30, 9);
+      } else if (d.tipo === 'candelabro') {
+        this.add.image(bx + 8, base, 'candelabro').setOrigin(0.5, 1).setDepth(base);
+        choque(bx + 5, base - 4, 6, 4);
+        const luz = this.add
+          .image(bx + 8, base - 24, 'luz-vela')
+          .setBlendMode(Phaser.BlendModes.ADD)
+          .setScale(1.3)
+          .setDepth(base + 1);
+        this.tweens.add({
+          targets: luz,
+          alpha: { from: 1, to: 0.7 },
+          scale: { from: 1.3, to: 1.22 },
+          duration: 420 + Math.random() * 300,
+          yoyo: true,
+          repeat: -1,
+          ease: 'Sine.inOut',
+        });
+      } else if (d.tipo === 'cordon') {
+        this.add.image(bx, base, 'cordon').setOrigin(0, 1).setDepth(base);
+        choque(bx + 1, base - 4, 46, 4);
       } else if (d.tipo === 'pedestal') {
         const img = this.add.image(bx + 8, base, 'pedestal').setOrigin(0.5, 1).setDepth(base);
         choque(bx + 3, base - 5, 10, 5);
@@ -350,10 +390,10 @@ export class MuseoScene extends Phaser.Scene {
   private actualizarSala(forzar = false): void {
     const fila = Math.floor((this.jugadora.y - 1) / T);
     const col = Math.floor(this.jugadora.x / T);
-    const sala = SALAS.find((s) => fila >= s.y0 && fila <= s.y1 && col >= s.x0 && col <= s.x1)?.nombre ?? '';
-    if (sala && (sala !== this.salaActual || forzar)) {
-      this.salaActual = sala;
-      bus.emit('sala', sala);
+    const sala = SALAS.find((s) => fila >= s.y0 && fila <= s.y1 && col >= s.x0 && col <= s.x1);
+    if (sala && (sala.nombre !== this.salaActual || forzar)) {
+      this.salaActual = sala.nombre;
+      bus.emit('sala', { nombre: sala.nombre, sub: sala.sub });
     }
   }
 
@@ -435,7 +475,7 @@ export class MuseoScene extends Phaser.Scene {
         cercano?.tipo === 'cuadro'
           ? { tipo: 'cuadro', id: cercano.item.cuadro.id, titulo: cercano.item.cuadro.titulo }
           : cercano?.tipo === 'artista'
-            ? { tipo: 'artista', titulo: 'la placa de la artista' }
+            ? { tipo: 'artista', titulo: 'la placa de Gaby' }
             : null,
       );
     }

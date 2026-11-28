@@ -37,7 +37,7 @@ export const CUADROS: Cuadro[] = [
     titulo: SIN_TITULO,
     imagen: 'cuadros/manzana.webp',
     fecha: '2023',
-    marco: 'negro',
+    marco: 'dorado',
     muro: 'vestibulo-izq',
     posicion: 8.89,
     tamano: 'grande',
@@ -73,15 +73,15 @@ export const CUADROS: Cuadro[] = [
     posicion: 8.82,
     tamano: 'grande',
   },
-  // ---------- Sala Principal ----------
+  // ---------- La Grande Galerie (el ventanal queda al centro, posición 14) ----------
   {
     id: 'tanjiro',
     titulo: SIN_TITULO,
     imagen: 'cuadros/tanjiro.webp',
     fecha: '2025',
-    marco: 'negro',
+    marco: 'madera',
     muro: 'principal',
-    posicion: 2.95,
+    posicion: 2.475,
     tamano: 'grande',
   },
   {
@@ -92,7 +92,7 @@ export const CUADROS: Cuadro[] = [
     marco: 'dorado',
     forma: 'circulo',
     muro: 'principal',
-    posicion: 7.4,
+    posicion: 6.45,
     tamano: 'grande',
   },
   {
@@ -100,9 +100,9 @@ export const CUADROS: Cuadro[] = [
     titulo: SIN_TITULO,
     imagen: 'cuadros/krusty-y-pennywise.webp',
     fecha: '2026',
-    marco: 'blanco',
+    marco: 'dorado',
     muro: 'principal',
-    posicion: 11.65,
+    posicion: 10.225,
     tamano: 'grande',
   },
   {
@@ -110,9 +110,9 @@ export const CUADROS: Cuadro[] = [
     titulo: SIN_TITULO,
     imagen: 'cuadros/hongos-azules.webp',
     fecha: '2025',
-    marco: 'negro',
+    marco: 'dorado',
     muro: 'principal',
-    posicion: 15.45,
+    posicion: 17.61,
     tamano: 'grande',
   },
   {
@@ -120,10 +120,10 @@ export const CUADROS: Cuadro[] = [
     titulo: SIN_TITULO,
     imagen: 'cuadros/luna-de-jack.webp',
     fecha: '2025',
-    marco: 'negro',
+    marco: 'dorado',
     forma: 'circulo',
     muro: 'principal',
-    posicion: 19.5,
+    posicion: 20.92,
     tamano: 'mediano',
   },
   {
@@ -131,12 +131,12 @@ export const CUADROS: Cuadro[] = [
     titulo: SIN_TITULO,
     imagen: 'cuadros/bart-nirvana.webp',
     fecha: '2025',
-    marco: 'blanco',
+    marco: 'madera',
     muro: 'principal',
-    posicion: 24.4,
+    posicion: 25.05,
     tamano: 'grande',
   },
-  // ---------- Sala de los Gansos ----------
+  // ---------- Salle des Oies (ventanal en la posición 9.92) ----------
   {
     id: 'ganso-detective',
     titulo: SIN_TITULO,
@@ -144,7 +144,7 @@ export const CUADROS: Cuadro[] = [
     fecha: '2025',
     marco: 'madera',
     muro: 'gansos',
-    posicion: 3.28,
+    posicion: 2.44,
     tamano: 'grande',
   },
   {
@@ -154,7 +154,7 @@ export const CUADROS: Cuadro[] = [
     fecha: '2025',
     marco: 'dorado',
     muro: 'gansos',
-    posicion: 7.73,
+    posicion: 6.05,
     tamano: 'grande',
   },
   {
@@ -165,7 +165,7 @@ export const CUADROS: Cuadro[] = [
     marco: 'madera',
     forma: 'circulo',
     muro: 'gansos',
-    posicion: 12.44,
+    posicion: 14.11,
     tamano: 'grande',
   },
   {
@@ -173,10 +173,10 @@ export const CUADROS: Cuadro[] = [
     titulo: SIN_TITULO,
     imagen: 'cuadros/donald-diablito.webp',
     fecha: '2024',
-    marco: 'blanco',
+    marco: 'dorado',
     forma: 'circulo',
     muro: 'gansos',
-    posicion: 17.47,
+    posicion: 18.49,
     tamano: 'grande',
   },
 ];
