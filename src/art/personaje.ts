@@ -20,15 +20,14 @@ const paleta = (): Paleta => ({
   c: AVATAR.mejillas,
   t: AVATAR.ropa,
   T: AVATAR.ropaSombra,
-  p: AVATAR.pantalon,
+  p: AVATAR.short,
+  P: AVATAR.shortSombra,
   b: AVATAR.zapatos,
-  // salpicaduras de pintura en la bata
-  r: '#e8505b',
-  y: '#f5c542',
-  g: '#4fb3a9',
+  y: AVATAR.collar,
 });
 
 // --- Vista de frente (mirando abajo), mitad izquierda espejada ---
+// Cabello largo que cae por delante de los hombros, top con cintas, short y tenis.
 const FRENTE = simetrico([
   '....oooo',
   '..ooHHhh',
@@ -40,19 +39,19 @@ const FRENTE = simetrico([
   'ohsseess',
   'ohscssss',
   'ohhsssss',
-  '.ohoSsss',
-  '..ootttS',
-  '..otttTT',
-  '.ottottt',
-  '.ottottt',
-  '.osoTTTT',
+  'ohhoSsss',
+  'ohhhottS',
+  'ohhotttT',
+  'ohsotttt',
+  '.osossTs',
+  '.osoPppp',
   '..oppppp',
-  '..oppppo',
+  '..osssso',
   '..obbbbo',
   '...oooo.',
 ]);
 
-// --- Vista de espalda (mirando arriba) ---
+// --- Vista de espalda (mirando arriba): el cabello largo cubre la espalda ---
 const ESPALDA = simetrico([
   '....oooo',
   '..ooHHhh',
@@ -64,14 +63,14 @@ const ESPALDA = simetrico([
   'ohhhhhhh',
   'ohhhhhhh',
   'ohhhhhhh',
-  '.ohhhhhh',
-  '..oottTT',
-  '..otttTT',
-  '.ottottt',
-  '.ottottt',
-  '.osoTTTT',
+  'ohhhhhhh',
+  'ohhhhhhh',
+  'oshhhhhh',
+  'oshhHhhh',
+  '.osoohhh',
+  '.osoPppp',
   '..oppppp',
-  '..oppppo',
+  '..osssso',
   '..obbbbo',
   '...oooo.',
 ]);
@@ -86,24 +85,24 @@ const LADO = [
   '.ohsshhhhhhhhhho',
   '.osssshhhhhhhhho',
   '.osessshhhhhhhho',
-  '.osscsshhhhhhho.',
-  '..ossssshhhhho..',
-  '...ooSsshhoo....',
-  '.....otSSto.....',
-  '....otttttto....',
-  '....otTTttto....',
-  '....otTTtyto....',
-  '....oTsoTTTo....',
-  '....opppppo.....',
+  '.osscsshhhhhhhho',
+  '..ossssshhhhhhho',
+  '...ooSsshhhhhhho',
+  '.....otSShhhhho.',
+  '....oytttthhhho.',
+  '....otTtshhhho..',
+  '....ossssshho...',
+  '....osspppo.....',
   '....oppppo......',
+  '....ossso.......',
   '...obbbbo.......',
   '....oooo........',
 ];
 
 const LADO_PASO = [
   ...LADO.slice(0, 16),
-  '....opppppo.....',
-  '...oppooppo.....',
+  '....oppppo......',
+  '...ossoosso.....',
   '..obbo..obbo....',
   '...oo....oo.....',
 ];
@@ -119,15 +118,10 @@ function conPaso(grid: string[], lado: 'izq' | 'der'): string[] {
   return g;
 }
 
-/** Agrega unas manchitas de pintura a la bata (vista de frente). */
-function conManchas(grid: string[]): string[] {
+/** Collar dorado con dije (vista de frente). */
+function conCollar(grid: string[]): string[] {
   const g = [...grid];
-  const set = (y: number, x: number, ch: string) => {
-    g[y] = g[y].slice(0, x) + ch + g[y].slice(x + 1);
-  };
-  set(12, 5, 'r');
-  set(13, 10, 'y');
-  set(14, 6, 'g');
+  g[12] = g[12].slice(0, 7) + 'yy' + g[12].slice(9);
   return g;
 }
 
@@ -138,7 +132,7 @@ export function crearTexturaPersonaje(scene: Phaser.Scene, clave = 'personaje'):
   const ctx = tex.getContext();
   const pal = paleta();
 
-  const frente = conManchas(FRENTE);
+  const frente = conCollar(FRENTE);
   const filas: string[][][] = [
     [frente, conPaso(frente, 'izq'), conPaso(frente, 'der')],
     [ESPALDA, conPaso(ESPALDA, 'izq'), conPaso(ESPALDA, 'der')],

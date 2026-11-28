@@ -41,6 +41,7 @@ export function colocar(cuadro: Cuadro, proporcion: number): Colocacion | null {
 
   const maxH = Math.floor(altoDisponible * esc.alto) - grosor * 2;
   const maxW = Math.floor(esc.anchoTiles * T) - grosor * 2;
+  if (cuadro.forma === 'circulo') proporcion = 1;
   let ih = maxH;
   let iw = Math.round(ih * proporcion);
   if (iw > maxW) {

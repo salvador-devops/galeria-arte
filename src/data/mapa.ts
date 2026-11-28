@@ -3,32 +3,34 @@
  *   W = muro (vista desde arriba)     F = cara del muro (donde cuelgan cuadros)
  *   . = piso de duela                 c = alfombra
  *   D = tapete de entrada             L / R = puertas de entrada
+ *   # = exterior (no se puede pasar)
  */
 export const PLANO: string[] = [
-  'WWWWWWWWWWWWWWWWWWWWWWWWWWWWWW', // 0
-  'WFFFFFFFFFFFFFFFFFFFFFFFFFFFFW', // 1
-  'WFFFFFFFFFFFFFFFFFFFFFFFFFFFFW', // 2
-  'WFFFFFFFFFFFFFFFFFFFFFFFFFFFFW', // 3
-  'WFFFFFFFFFFFFFFFFFFFFFFFFFFFFW', // 4
-  'W............................W', // 5
-  'W............................W', // 6
-  'W....cccccccccccccccccccc....W', // 7
-  'W....cccccccccccccccccccc....W', // 8
-  'W....cccccccccccccccccccc....W', // 9
-  'W............cccc............W', // 10
-  'W............cccc............W', // 11
-  'WWWWWWWWWWWW.cccc.WWWWWWWWWWWW', // 12 (puerta entre salas)
-  'WFFFFFFFFFFF.cccc.FFFFFFFFFFFW', // 13
-  'WFFFFFFFFFFF.cccc.FFFFFFFFFFFW', // 14
-  'WFFFFFFFFFFF.cccc.FFFFFFFFFFFW', // 15
-  'W............cccc............W', // 16
-  'W............cccc............W', // 17
-  'W............cccc............W', // 18
-  'W............cccc............W', // 19
-  'W............cccc............W', // 20
-  'W............cccc............W', // 21
-  'W............DDDD............W', // 22
-  'WWWWWWWWWWWWWLRLRWWWWWWWWWWWWW', // 23
+  'WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW', // 0
+  'WFFFFFFFFFFFFFFFFFFFFFFFFFFFFWFFFFFFFFFFFFFFFFFFFFFW', // 1
+  'WFFFFFFFFFFFFFFFFFFFFFFFFFFFFWFFFFFFFFFFFFFFFFFFFFFW', // 2
+  'WFFFFFFFFFFFFFFFFFFFFFFFFFFFFWFFFFFFFFFFFFFFFFFFFFFW', // 3
+  'WFFFFFFFFFFFFFFFFFFFFFFFFFFFFWFFFFFFFFFFFFFFFFFFFFFW', // 4
+  'W............................W.....................W', // 5
+  'W............................W.....................W', // 6
+  'W....cccccccccccccccccccccccccccccccccccccccccc....W', // 7
+  'W....cccccccccccccccccccccccccccccccccccccccccc....W', // 8 (pasillo hacia la Sala de los Gansos)
+  'W....cccccccccccccccccccccccccccccccccccccccccc....W', // 9
+  'W............cccc............W.....................W', // 10
+  'W............cccc............W.....................W', // 11
+  'WWWWWWWWWWWW.cccc.WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW', // 12 (puerta Vestíbulo ↔ Sala Principal)
+  'WFFFFFFFFFFF.cccc.FFFFFFFFFFFW######################', // 13
+  'WFFFFFFFFFFF.cccc.FFFFFFFFFFFW######################', // 14
+  'WFFFFFFFFFFF.cccc.FFFFFFFFFFFW######################', // 15
+  'WFFFFFFFFFFF.cccc.FFFFFFFFFFFW######################', // 16
+  'W............cccc............W######################', // 17
+  'W............cccc............W######################', // 18
+  'W............cccc............W######################', // 19
+  'W............cccc............W######################', // 20
+  'W............cccc............W######################', // 21
+  'W............cccc............W######################', // 22
+  'W............DDDD............W######################', // 23
+  'WWWWWWWWWWWWWLRLRWWWWWWWWWWWWW######################', // 24
 ];
 
 export interface Muro {
@@ -45,21 +47,25 @@ export interface Muro {
 }
 
 export const MUROS: Muro[] = [
+  { id: 'vestibulo-izq', sala: 'Vestíbulo', x: 1, ancho: 11, filaCara: 13, altoCara: 4 },
+  { id: 'vestibulo-der', sala: 'Vestíbulo', x: 18, ancho: 11, filaCara: 13, altoCara: 4 },
   { id: 'principal', sala: 'Sala Principal', x: 1, ancho: 28, filaCara: 1, altoCara: 4 },
-  { id: 'vestibulo-izq', sala: 'Vestíbulo', x: 1, ancho: 11, filaCara: 13, altoCara: 3 },
-  { id: 'vestibulo-der', sala: 'Vestíbulo', x: 18, ancho: 11, filaCara: 13, altoCara: 3 },
+  { id: 'gansos', sala: 'Sala de los Gansos', x: 30, ancho: 21, filaCara: 1, altoCara: 4 },
 ];
 
 export interface Sala {
   nombre: string;
-  /** Rango de filas (inclusive) que ocupa la sala. */
-  desde: number;
-  hasta: number;
+  /** Rectángulo en tiles (inclusive). */
+  x0: number;
+  x1: number;
+  y0: number;
+  y1: number;
 }
 
 export const SALAS: Sala[] = [
-  { nombre: 'Sala Principal', desde: 0, hasta: 12 },
-  { nombre: 'Vestíbulo', desde: 13, hasta: 23 },
+  { nombre: 'Sala Principal', x0: 0, x1: 29, y0: 0, y1: 12 },
+  { nombre: 'Sala de los Gansos', x0: 30, x1: 51, y0: 0, y1: 12 },
+  { nombre: 'Vestíbulo', x0: 0, x1: 29, y0: 13, y1: 24 },
 ];
 
 export type TipoDecor = 'planta' | 'banca' | 'pedestal';
@@ -79,15 +85,21 @@ export const DECOR: Decor[] = [
   { tipo: 'planta', x: 18, y: 11 },
   { tipo: 'banca', x: 7, y: 8 },
   { tipo: 'banca', x: 21, y: 8 },
+  // Sala de los Gansos
+  { tipo: 'planta', x: 30, y: 5 },
+  { tipo: 'planta', x: 50, y: 5 },
+  { tipo: 'planta', x: 30, y: 11 },
+  { tipo: 'planta', x: 50, y: 11 },
+  { tipo: 'banca', x: 39, y: 8 },
   // Vestíbulo
-  { tipo: 'planta', x: 1, y: 16 },
-  { tipo: 'planta', x: 28, y: 16 },
-  { tipo: 'planta', x: 12, y: 22 },
-  { tipo: 'planta', x: 17, y: 22 },
-  { tipo: 'banca', x: 4, y: 20 },
-  { tipo: 'banca', x: 24, y: 20 },
-  { tipo: 'pedestal', x: 10, y: 19 },
+  { tipo: 'planta', x: 1, y: 17 },
+  { tipo: 'planta', x: 28, y: 17 },
+  { tipo: 'planta', x: 12, y: 23 },
+  { tipo: 'planta', x: 17, y: 23 },
+  { tipo: 'banca', x: 4, y: 21 },
+  { tipo: 'banca', x: 24, y: 21 },
+  { tipo: 'pedestal', x: 10, y: 20 },
 ];
 
 /** Donde aparece ella al entrar. */
-export const INICIO = { x: 15, y: 21.5 };
+export const INICIO = { x: 15, y: 22.5 };

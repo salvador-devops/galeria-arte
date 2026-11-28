@@ -5,20 +5,23 @@
  */
 
 export const MUSEO = {
-  /** Nombre de la artista tal como aparecerá en el museo. */
-  artista: 'Su Nombre',
+  /**
+   * Nombre de la artista tal como aparecerá en las fichas y en la placa.
+   * Déjalo vacío ('') y simplemente no se muestra.
+   */
+  artista: '',
 
   /** Título grande de la portada. */
-  titulo: 'Museo de Su Nombre',
+  titulo: 'Recuerdos del Alma',
 
   /** Frase corta debajo del título. */
-  lema: 'Una colección de color, paciencia y manos que crean',
+  lema: 'Pinturas que guardan lo que las palabras no alcanzan a decir',
 
   /** Texto de la placa de bienvenida en el vestíbulo ("Acerca de la artista"). */
   biografia: [
     'Pintora de corazón, gamer de toda la vida y técnica dental de oficio.',
     'De día da forma a sonrisas nuevas, diente por diente, igualando tonos con ojo de pintora. ' +
-      'De noche, y cuando la inspiración llega, toma los pinceles.',
+      'De noche, y cuando la inspiración llega, toma los pinceles: gansos elegantes, toros, lunas, personajes que la acompañan desde siempre.',
     'Este museo es suyo y de nadie más: cada sala, cada marco y cada cuadro están aquí para celebrar lo que hace.',
   ],
 
@@ -27,20 +30,25 @@ export const MUSEO = {
 } as const;
 
 /**
- * Colores del personaje (ella). Cambia los valores hex para que se parezca a ella:
- * color de pelo, tono de piel, ropa, etc.
+ * Colores del personaje (ella): cabello largo cobrizo, top naranja, short blanco.
+ * Cambia los valores hex si quieres ajustar algo.
  */
 export const AVATAR = {
   contorno: '#2b1d2e',
-  pelo: '#4a2c22',
-  peloBrillo: '#7a4a35',
-  piel: '#f3c9a5',
-  pielSombra: '#d9a47f',
-  ojos: '#2b1d2e',
-  mejillas: '#ef8f8f',
-  /** Bata de pintora */
-  ropa: '#8a6ad1',
-  ropaSombra: '#6a4fae',
-  pantalon: '#3b4a6b',
-  zapatos: '#3a2a2a',
+  pelo: '#9a4a2a',
+  peloBrillo: '#c96f3e',
+  piel: '#f5d5bd',
+  pielSombra: '#e0b394',
+  ojos: '#3a2418',
+  mejillas: '#f0a090',
+  /** Top */
+  ropa: '#cc6a2f',
+  ropaSombra: '#a24e1f',
+  /** Short de mezclilla blanco */
+  short: '#f1f2f4',
+  shortSombra: '#c9ced8',
+  /** Tenis */
+  zapatos: '#b9a58f',
+  /** Collar dorado */
+  collar: '#e3c06a',
 };

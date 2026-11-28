@@ -95,7 +95,7 @@ export class Visor {
 
   private fichaCuadro(c: Cuadro): HTMLElement {
     const img = h('img', { src: c.imagen, alt: c.titulo, class: 'obra__img', decoding: 'async' });
-    const marco = h('div', { class: `marco marco--${c.marco} cargando` }, img);
+    const marco = h('div', { class: `marco marco--${c.marco}${c.forma === 'circulo' ? ' marco--circulo' : ''} cargando` }, img);
     img.addEventListener('load', () => marco.classList.remove('cargando'));
     img.addEventListener('error', () => marco.classList.replace('cargando', 'error'));
 
@@ -120,7 +120,7 @@ export class Visor {
       { class: 'ficha panel' },
       h('p', { class: 'ficha__sala' }, salaDe(c)),
       h('h2', { class: 'ficha__titulo' }, c.titulo),
-      h('p', { class: 'ficha__autora' }, MUSEO.artista),
+      MUSEO.artista ? h('p', { class: 'ficha__autora' }, MUSEO.artista) : null,
       h(
         'dl',
         { class: 'ficha__datos' },
@@ -145,7 +145,7 @@ export class Visor {
       'div',
       { class: 'placa panel' },
       h('p', { class: 'ficha__sala' }, 'Acerca de la artista'),
-      h('h2', { class: 'placa__nombre' }, MUSEO.artista),
+      h('h2', { class: 'placa__nombre' }, MUSEO.artista || 'La artista'),
       ...MUSEO.biografia.map((p) => h('p', { class: 'placa__texto' }, p)),
       MUSEO.dedicatoria ? h('p', { class: 'placa__dedicatoria' }, MUSEO.dedicatoria) : null,
       h(
@@ -183,7 +183,7 @@ export class Visor {
                 h(
                   'button',
                   { class: 'catalogo__item', type: 'button', onclick: () => this.abrirCuadro(c.id) },
-                  h('span', { class: `catalogo__mini marco--${c.marco}` }, h('img', { src: c.imagen, alt: '', loading: 'lazy' })),
+                  h('span', { class: `catalogo__mini marco--${c.marco}${c.forma === 'circulo' ? ' marco--circulo' : ''}` }, h('img', { src: c.imagen, alt: '', loading: 'lazy' })),
                   h('span', { class: 'catalogo__titulo' }, c.titulo),
                   c.fecha ? h('span', { class: 'catalogo__fecha' }, c.fecha) : null,
                 ),

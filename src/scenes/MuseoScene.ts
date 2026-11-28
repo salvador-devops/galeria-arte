@@ -25,7 +25,7 @@ interface CuadroEnEscena {
 type Cercano = { tipo: 'cuadro'; item: CuadroEnEscena } | { tipo: 'artista' } | null;
 
 /** Reduce una imagen grande a miniatura con buena calidad (reducciones a la mitad sucesivas). */
-function miniatura(img: HTMLImageElement | HTMLCanvasElement, w: number, h: number): HTMLCanvasElement {
+function miniatura(img: HTMLImageElement | HTMLCanvasElement, w: number, h: number, redondo = false): HTMLCanvasElement {
   let fuente: HTMLImageElement | HTMLCanvasElement = img;
   let sw = img.width;
   let sh = img.height;
@@ -45,6 +45,11 @@ function miniatura(img: HTMLImageElement | HTMLCanvasElement, w: number, h: numb
   out.height = h;
   const ctx = out.getContext('2d')!;
   ctx.imageSmoothingQuality = 'high';
+  if (redondo) {
+    ctx.beginPath();
+    ctx.ellipse(w / 2, h / 2, w / 2, h / 2, 0, 0, Math.PI * 2);
+    ctx.clip();
+  }
   ctx.drawImage(fuente, 0, 0, w, h);
   return out;
 }
@@ -58,6 +63,7 @@ export class MuseoScene extends Phaser.Scene {
   private teclas!: Record<string, Phaser.Input.Keyboard.Key>;
   private direccion: 'abajo' | 'arriba' | 'lado' = 'arriba';
   private pausada = true;
+  private reanudadaEn = 0;
   private cercano: Cercano = null;
   private salaActual = '';
   private vectorTactil = { x: 0, y: 0 };
@@ -114,8 +120,13 @@ export class MuseoScene extends Phaser.Scene {
 
     // --- Controles ---
     const kb = this.input.keyboard!;
-    this.teclas = kb.addKeys('W,A,S,D,UP,DOWN,LEFT,RIGHT,E,SPACE,ENTER') as Record<string, Phaser.Input.Keyboard.Key>;
+    this.teclas = kb.addKeys('W,A,S,D,UP,DOWN,LEFT,RIGHT,SPACE') as Record<string, Phaser.Input.Keyboard.Key>;
     kb.disableGlobalCapture();
+    // Acción: escuchamos el evento (y no sólo el estado) para no perder toques muy rápidos
+    kb.on('keydown', (ev: KeyboardEvent) => {
+      if (ev.repeat) return;
+      if (ev.code === 'KeyE' || ev.code === 'Space' || ev.code === 'Enter' || ev.code === 'NumpadEnter') this.interactuar();
+    });
 
     this.limpiar.push(
       bus.on('pausa', (p) => this.setPausa(p)),
@@ -203,29 +214,45 @@ export class MuseoScene extends Phaser.Scene {
         .setDepth(1);
 
       const g = this.add.graphics().setDepth(2);
-      // sombra en la pared
-      g.fillStyle(0x3a2633, 0.22).fillRect(x + 1, y + 2, w, h);
-      // marco
-      g.fillStyle(0x2b1d2e, 1).fillRect(x - 1, y - 1, w + 2, h + 2);
-      g.fillStyle(c.base, 1).fillRect(x, y, w, h);
-      g.fillStyle(c.luz, 1).fillRect(x, y, w, 1).fillRect(x, y, 1, h);
-      g.fillStyle(c.sombra, 1)
-        .fillRect(x, y + h - 1, w, 1)
-        .fillRect(x + w - 1, y, 1, h);
-      if (cuadro.marco === 'dorado' && grosor >= 3) {
-        g.fillStyle(c.luz, 1);
-        for (let k = x + 3; k < x + w - 3; k += 4) g.fillRect(k, y + 1, 1, 1).fillRect(k, y + h - 2, 1, 1);
+      const redondo = cuadro.forma === 'circulo';
+      const cx = x + w / 2;
+      const cy = y + h / 2;
+      const R = w / 2;
+      if (redondo) {
+        // sombra, contorno y marco circular con luz arriba-izquierda
+        g.fillStyle(0x3a2633, 0.22).fillCircle(cx + 1, cy + 2, R);
+        g.fillStyle(0x2b1d2e, 1).fillCircle(cx, cy, R + 1);
+        g.fillStyle(c.sombra, 1).fillCircle(cx + 0.5, cy + 0.5, R - 0.5);
+        g.fillStyle(c.luz, 1).fillCircle(cx - 0.5, cy - 0.5, R - 0.5);
+        g.fillStyle(c.base, 1).fillCircle(cx, cy, R - 1);
+        g.fillStyle(0x2b1d2e, 0.6).fillCircle(cx, cy, R - grosor + 0.5);
+      } else {
+        // sombra en la pared
+        g.fillStyle(0x3a2633, 0.22).fillRect(x + 1, y + 2, w, h);
+        // marco
+        g.fillStyle(0x2b1d2e, 1).fillRect(x - 1, y - 1, w + 2, h + 2);
+        g.fillStyle(c.base, 1).fillRect(x, y, w, h);
+        g.fillStyle(c.luz, 1).fillRect(x, y, w, 1).fillRect(x, y, 1, h);
+        g.fillStyle(c.sombra, 1)
+          .fillRect(x, y + h - 1, w, 1)
+          .fillRect(x + w - 1, y, 1, h);
+        if (cuadro.marco === 'dorado' && grosor >= 3) {
+          g.fillStyle(c.luz, 1);
+          for (let k = x + 3; k < x + w - 3; k += 4) g.fillRect(k, y + 1, 1, 1).fillRect(k, y + h - 2, 1, 1);
+        }
       }
       // placa con el título (decorativa)
-      g.fillStyle(0x2b1d2e, 1).fillRect(x + w / 2 - 4, y + h + 2, 8, 4);
-      g.fillStyle(0xd9b25a, 1).fillRect(x + w / 2 - 3, y + h + 3, 6, 2);
+      g.fillStyle(0x2b1d2e, 1).fillRect(cx - 4, y + h + 2, 8, 4);
+      g.fillStyle(0xd9b25a, 1).fillRect(cx - 3, y + h + 3, 6, 2);
 
       // pintura (miniatura de la imagen real)
       if (img && img.width) {
         const claveMini = `mini-${cuadro.id}`;
         if (this.textures.exists(claveMini)) this.textures.remove(claveMini);
-        this.textures.addCanvas(claveMini, miniatura(img, iw, ih));
+        this.textures.addCanvas(claveMini, miniatura(img, iw, ih, redondo));
         this.add.image(x + grosor, y + grosor, claveMini).setOrigin(0, 0).setDepth(3);
+      } else if (redondo) {
+        g.fillStyle(0xd8cfc0, 1).fillCircle(cx, cy, iw / 2);
       } else {
         g.fillStyle(0xd8cfc0, 1).fillRect(x + grosor, y + grosor, iw, ih);
       }
@@ -238,7 +265,9 @@ export class MuseoScene extends Phaser.Scene {
 
       // resalte cuando ella está cerca
       const resalte = this.add.graphics().setDepth(5).setVisible(false);
-      resalte.lineStyle(1, 0xffffff, 1).strokeRect(x - 2.5, y - 2.5, w + 5, h + 5);
+      resalte.lineStyle(1, 0xffffff, 1);
+      if (redondo) resalte.strokeCircle(cx, cy, R + 2.5);
+      else resalte.strokeRect(x - 2.5, y - 2.5, w + 5, h + 5);
       this.tweens.add({ targets: resalte, alpha: 0.25, duration: 520, yoyo: true, repeat: -1 });
 
       // clic / toque directo sobre el cuadro
@@ -307,18 +336,21 @@ export class MuseoScene extends Phaser.Scene {
     } else {
       kb.resetKeys();
       kb.enableGlobalCapture();
+      this.reanudadaEn = performance.now();
     }
   }
 
   private interactuar(): void {
-    if (this.pausada || !this.cercano) return;
+    // ignora la misma tecla que acaba de cerrar el visor
+    if (this.pausada || !this.cercano || performance.now() - this.reanudadaEn < 250) return;
     if (this.cercano.tipo === 'cuadro') bus.emit('cuadro:abrir', this.cercano.item.cuadro.id);
     else bus.emit('artista:abrir');
   }
 
   private actualizarSala(forzar = false): void {
     const fila = Math.floor((this.jugadora.y - 1) / T);
-    const sala = SALAS.find((s) => fila >= s.desde && fila <= s.hasta)?.nombre ?? '';
+    const col = Math.floor(this.jugadora.x / T);
+    const sala = SALAS.find((s) => fila >= s.y0 && fila <= s.y1 && col >= s.x0 && col <= s.x1)?.nombre ?? '';
     if (sala && (sala !== this.salaActual || forzar)) {
       this.salaActual = sala;
       bus.emit('sala', sala);
@@ -359,13 +391,6 @@ export class MuseoScene extends Phaser.Scene {
       if (vx === 0 && vy === 0) {
         vx = this.vectorTactil.x;
         vy = this.vectorTactil.y;
-      }
-      if (
-        Phaser.Input.Keyboard.JustDown(k.E) ||
-        Phaser.Input.Keyboard.JustDown(k.SPACE) ||
-        Phaser.Input.Keyboard.JustDown(k.ENTER)
-      ) {
-        this.interactuar();
       }
     }
 

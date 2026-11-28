@@ -1,4 +1,4 @@
-# 🎨 Museo Digital
+# 🎨 Recuerdos del Alma — museo digital
 
 Un museo 2D estilo RPG (tipo Stardew Valley / Pokémon) hecho para una artista: recorres sus salas con su personaje,
 te acercas a un cuadro y se abre en grande con toda su ficha a un lado.
@@ -29,7 +29,7 @@ npm run build    # genera /dist listo para subir a GitHub Pages, Vercel o Netlif
 - **Colores de su personaje** (pelo, piel, ropa…): `AVATAR` en `src/config/museo.ts`
 - **Cuadros:** pon las fotos en `public/cuadros/` y edita `src/data/cuadros.ts`.
   Cada cuadro tiene título, fecha, técnica, medidas, descripción, marco (`dorado`, `madera`, `negro`, `blanco`),
-  muro, posición y tamaño (`chico`, `mediano`, `grande`). La proporción de la foto se respeta sola.
+  muro, posición, tamaño (`chico`, `mediano`, `grande`) y forma (`circulo` para lienzos redondos). La proporción de la foto se respeta sola.
 - **Salas y muros:** `src/data/mapa.ts` (el plano está dibujado con letras, una por tile).
 
 ## Estructura
@@ -45,9 +45,12 @@ src/
 
 ## Hoja de ruta
 
-- [x] **Fase 1** — Museo navegable: dos salas, su personaje, cuadros con marcos y luz, visor con ficha, catálogo, celular.
+- [x] **Fase 1** — Museo navegable: Vestíbulo, Sala Principal y Sala de los Gansos; su personaje; 16 de sus cuadros
+      (rectangulares y redondos) con marcos y luz; visor con ficha; catálogo; versión para celular.
 - [ ] **Fase 2** — Modo curadora: ella inicia sesión, sube cuadros, los arrastra al muro, elige marco y llena la ficha (Supabase: auth + storage + base de datos).
 - [ ] **Fase 3** — Multijugador: invitar gente y verse caminar en tiempo real (Supabase Realtime), con nombres y reacciones.
 - [ ] **Fase 4** — Detalles: música, sonidos de pasos, sala secreta, easter eggs dentales 🦷.
 
-Los cuadros incluidos son **de ejemplo** (generados con `scripts/generar-cuadros-ejemplo.py`) hasta tener las fotos de los reales.
+Las imágenes de los cuadros salieron de capturas de sus historias: se enderezaron (corrección de perspectiva),
+se recortaron, se les quitó el texto encima y se exportaron en WebP. Cuando ella suba fotos escaneadas se verán todavía mejor.
+Los títulos, técnicas y descripciones están pendientes ("Sin título"); la fecha es el año en que lo publicó.

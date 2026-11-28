@@ -1,5 +1,6 @@
 export type Marco = 'dorado' | 'madera' | 'negro' | 'blanco';
 export type Tamano = 'chico' | 'mediano' | 'grande';
+export type Forma = 'rectangulo' | 'circulo';
 
 export interface Cuadro {
   id: string;
@@ -11,6 +12,8 @@ export interface Cuadro {
   medidas?: string;
   descripcion?: string;
   marco: Marco;
+  /** Lienzo redondo o rectangular (por defecto rectangular). */
+  forma?: Forma;
   /** Muro donde cuelga (ver MUROS en mapa.ts). */
   muro: string;
   /** Centro del cuadro a lo largo del muro, en tiles desde el borde izquierdo del muro. */
